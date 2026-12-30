@@ -1,0 +1,7 @@
+# Keep local recordings, profiles and generated tracks private.
+*
+!.gitignore
+!README.md
+!index.html
+!start.cmd
+!studio.py
