@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мой голос · Мол Программист</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#f4f4f5;font:16px/1.48 "Segoe UI",Arial,sans-serif;--lime:#cdf56b;--muted:#a3a6ab;--border:#343639;--bg:#1c1d20;color-scheme:dark}main{max-width:1180px;margin:auto;padding:0 42px 28px}
+header,.row,.section,nav,.foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;padding:26px 0;border-bottom:1px solid #2a2b2f;font-size:14px}header b{letter-spacing:-.2px;font-size:17px;font-weight:600}svg{vertical-align:middle} .mark{color:var(--lime);margin-right:7px}#engine{font-size:13px;color:#c4c6ca}#engine:before{display:inline-block;content:"";width:7px;height:7px;border-radius:50%;background:#ecbd74;margin-right:8px}#engine.ok:before{background:var(--lime)}
+nav{margin:28px 0;justify-content:space-between}h1{font-size:clamp(32px,4vw,50px);font-weight:600;letter-spacing:-2px;line-height:1.1;margin:0 0 4px}h2{font-size:22px;font-weight:600;letter-spacing:-.6px;margin:0}p{margin:0}small,.sub,.foot{color:var(--muted);font-size:14px}small{display:block} .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}.panel{padding:26px;background:var(--bg);border:1px solid #2a2c30;border-radius:22px;min-width:0;box-shadow:0 10px 25px #0001}.section{justify-content:space-between;margin-bottom:20px}.section span{font-size:13px;font-weight:500;color:var(--lime);font-family:Consolas,monospace}.tag{font:13px Consolas,monospace;color:#bdc0c6}
+button,a,.file{cursor:pointer;color:inherit;background:#2c2e33;border:1px solid transparent;border-radius:12px;font:600 15px "Segoe UI",Arial;padding:12px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .18s}button:hover,a:hover,.file:hover{background:#383b40}button:disabled{opacity:.44;pointer-events:none}button:focus-visible,a:focus-visible,.file:focus-within{outline:2px solid var(--lime)}button.primary{background:var(--lime);color:#161b12}button.primary:hover{background:#dcff8f}.full{width:100%;min-height:48px}button.live{background:#ff6b64;color:#151618}#record{flex:1;min-width:140px}#record i{width:12px;height:12px;background:#ff6b64;border-radius:50%}#record.live i{border-radius:3px;background:#16181c}.file{flex:1;white-space:nowrap}input[type=file]{width:1px;height:1px;opacity:0;position:absolute}
+textarea,input,select{border:1px solid var(--border);border-radius:12px;padding:11px 14px;background:#141518;width:100%;color:inherit;font:16px/1.5 "Segoe UI",Arial,sans-serif;outline:none}input:focus,textarea:focus,select:focus{border-color:#a1b876}textarea{resize:vertical;display:block}#words{background:none;border:none;padding:0 2px;border-radius:0;min-height:182px;font:500 20px/1.4 "Segoe UI",Arial;letter-spacing:-.32px}#words:focus{box-shadow:0 2px 0 #535953}
+#script{min-height:118px}label.caption{font-size:14px;color:#bec1c6;display:block;margin-bottom:8px}.between{justify-content:space-between}.row>*{min-width:0}.half{flex:1}.wave{position:relative;margin:18px 0 14px;border-radius:13px;background:#141518;padding:7px 14px;display:flex;align-items:center;gap:16px}canvas{width:calc(100% - 68px);height:64px}#clock{font:15px Consolas,monospace;color:#c0c3c7;font-variant-numeric:tabular-nums}
+audio{width:100%;height:42px;display:block;margin-top:14px}.advice{font-size:14px;line-height:1.42;color:var(--muted);margin:12px 0 18px}.space{margin:18px 0 14px}.msg{font-size:14px;color:var(--lime);margin-top:10px;white-space:pre-line;overflow-wrap:anywhere}.msg:empty{display:none}.err{color:#ffaca5}#results{max-height:285px;overflow:auto;margin-top:16px}.take{padding:14px 0;border-top:1px solid #37383b}.take p{font-size:14px;color:#ced0d5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.take a,#folder{background:none;color:var(--lime);padding:0;font-size:14px}.foot{justify-content:space-between;margin-top:23px}#folder{color:#cacbd2}.foot svg{margin-right:4px}#count{font-size:13px;font-family:Consolas,monospace;color:var(--muted)}
+[hidden]{display:none!important}@media(max-width:840px){.grid{grid-template-columns:1fr}main{max-width:650px;padding:0 18px 20px}.panel{padding:22px}header{padding:18px 0}nav{margin:22px 0}.tag{display:none}#words{font-size:19px}}@media(max-width:440px){.file,#record{font-size:14px;padding:12px 10px}.panel{padding:18px}.row{gap:10px}#words{min-height:193px}}
+</style>
+<main>
+<header><b><svg class="mark" width="32" height="28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M2 12v4m7-11v18m7-20v22m7-17v12m7-9v6"/></svg>Мол Программист</b><div id="engine" role="status">Запускаю Voicebox…</div></header>
+<nav><div><h1>Мой голос</h1><p class="sub">Запиши свой голос и озвучивай новые тексты.</p></div><div class="tag">VOICEBOX &nbsp; / &nbsp; QWEN3-TTS &nbsp; / &nbsp; RU</div></nav>
+<div class="grid">
+<section class="panel">
+<div class="section"><h2>Образец голоса</h2><span>01 / 02</span></div>
+<label class="caption" for="words">Прочитай вслух в своей обычной манере</label>
+<textarea id="words" rows="5" spellcheck="false">Как думаешь, можно понять по голосу, что с тобой говорит нейросеть? Я решил проверить это на себе. Сейчас я сижу перед микрофоном и читаю этот текст. А следующую фразу за меня уже скажет компьютер.</textarea>
+<div class="wave"><canvas id="bars" width="920" height="120" aria-label="Уровень звука"></canvas><span id="clock">00:00</span></div>
+<div class="row"><button id="record"><i></i><span id="recLabel">Записать</span></button><label class="file" id="choose"><input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.flac,.opus,.aac">Из файла</label></div>
+<audio id="listen" controls hidden></audio>
+<p class="advice" id="hint">Запиши 12–20 секунд в тишине. Используй свой голос или запись с разрешения владельца.</p>
+<label for="title" class="caption">Название профиля</label><input id="title" maxlength="90" value="Мой голос">
+<button id="save" class="primary full" style="margin-top:14px" disabled>Сохранить голос</button>
+<div id="message" role="status" class="msg"></div>
+</section>
+<section class="panel">
+<div class="section"><h2>Озвучка</h2><span>02 / 02</span></div>
+<div class="row">
+<div style="flex:2"><label for="profile" class="caption">Голос</label><select id="profile"><option value="">Сначала запиши голос</option></select></div>
+<div class="half"><label for="size" class="caption">Модель</label><select id="size"><option>0.6B</option></select></div></div>
+<div class="space"><div class="row between"><label for="script" class="caption">Текст для озвучки</label><span id="count"></span></div>
+<textarea id="script" rows="3" maxlength="6000">Новый выпуск выйдет в среду.</textarea></div>
+<button id="go" class="primary full" disabled>Озвучить текст</button>
+<p id="progress" class="msg" role="status"></p>
+<div id="results"></div>
+<p class="advice" id="empty">Здесь появятся готовые дубли. Первый запуск займёт чуть больше времени, пока модель загружается в память.</p>
+</section>
+</div>
+<div class="foot"><span><svg width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="8" width="12" height="10" rx="2"/><path d="M5 8V6a4 4 0 0 1 8 0v2"/></svg>Обработка на этом компьютере</span><button id="folder">Открыть папку с дублями ↗</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), token='__TOKEN__', words=$('words'), script=$('script');
+let ready=false, recording=false, opening=false, saving=false, busy=false, wav=null, ctx,stream, source, proc, silent,frames=[], elapsed=0, raf, displayWave=null;
+const send=async(path,body)=>{
+ const opt={headers:{'X-Lab':token}};
+ if(body!==undefined){opt.method='POST';opt.body=body instanceof Blob?body:JSON.stringify(body)}
+ const r=await fetch(path,opt); 
+ const j=await r.json();if(!r.ok)throw Error(j.error||'Не удалось выполнить запрос.'); return j;
+}
+function message(id,text,error=false){$(id).textContent=text;$(id).classList.toggle('err',error)}
+function controls(){
+ $('record').disabled=opening||saving;$('file').disabled=opening||saving||recording;
+ $('save').disabled=recording||opening||!wav||!ready||saving||!words.value.trim()||!$('title').value.trim();
+ $('go').disabled=busy||!ready||!$('profile').value||!script.value.trim()||!$('size').value||recording;
+ $('count').textContent=script.value.length+' / 6000';
+}
+function options(id,items,preferred){
+ const sel=$(id),old=preferred||sel.value;
+ if(JSON.stringify(items)!==sel.dataset.items){
+  sel.dataset.items=JSON.stringify(items);sel.replaceChildren(...items.map(([v,t])=>new Option(t,v)));
+ }
+ if(items.some(([v])=>v===old))sel.value=old;
+}
+async function refresh(id){
+ try{
+  const s=await send('/status');ready=s.ok&&s.sizes.length>0;
+  $('engine').textContent=s.ok?(ready?s.gpu.replace(/^CUDA \(NVIDIA (?:GeForce )?(.+)\)$/,'$1 · CUDA'):'Скачай Qwen3-TTS Base в Voicebox и перезапусти студию'):s.message;
+  if(s.ok){
+
+   options('profile',s.profiles.length?s.profiles.map(p=>[p.id,p.name]):[['','Сначала запиши голос']],id);
+   options('size',s.sizes.map(x=>[x,x]));
+   if(!wav&&document.activeElement!==$('title')&&s.profiles.some(p=>p.name===$('title').value))$('title').value='Мой голос '+(s.profiles.length+1);
+  }
+ }catch(e){ready=false;$('engine').textContent='Запусти «Мой голос» ещё раз'}
+ $('engine').classList.toggle('ok',ready); controls();
+}
+function timeString(s){return '00:'+String(Math.floor(s)).padStart(2,'0')}
+function wave(a){
+ const c=$('bars'),g=c.getContext('2d'),h=c.height/2;
+ g.clearRect(0,0,c.width,c.height);
+ for(let i=0;i<92;i++){let v=0;
+ if(a){const n=a.length/92; for(let j=Math.floor(i*n);j<(i+1)*n;j+=Math.max(1,Math.floor(n/80)))v=Math.max(v,Math.abs(a[j]||0))}
+ const b=a?Math.min(55,3+v*105):3+5*Math.pow(Math.sin(i*.33),2);
+ g.fillStyle=a?(v>.98?'#fa756f':'#cdf56b'):'#50535a';g.beginPath();g.roundRect(10*i+2,h-b,5,2*b,2.5);g.fill();}
+}
+function pcm(a,sr){
+ const data=new ArrayBuffer(44+2*a.length),d=new DataView(data);
+ function str(i,s){for(let j=0;j<s.length;j++)d.setUint8(i+j,s.charCodeAt(j))}
+ str(0,'RIFF');d.setUint32(4,36+a.length*2,true);str(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,2*sr,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,2*a.length,true);
+ for(let i=0;i<a.length;i++)d.setInt16(44+2*i,Math.max(-32768,Math.min(32767,a[i]*32768)),true);
+ return new Blob([data],{type:'audio/wav'})
+}
+function preview(a,sr){
+ let rms=0,clips=0;for(let v of a){rms+=v*v;clips+=Math.abs(v)>=.999?1:0}
+ rms=Math.sqrt(rms/a.length); const sec=a.length/sr;
+ wave(a);$('clock').textContent=timeString(sec);
+ const p=$('listen');p.pause();if(p.src)URL.revokeObjectURL(p.src);
+ const blob=pcm(a,sr);p.src=URL.createObjectURL(blob);p.hidden=false;
+ $('recLabel').textContent='Перезаписать';
+ const problem=sec<3||sec>30?'Нужен образец от 3 до 30 секунд. Попробуй 12–20 секунд.':rms<.0005?'Почти тишина. Проверь выбранный микрофон.':'';
+ wav=problem?null:blob;
+ $('hint').textContent='Послушай образец и проверь, что текст выше совпадает с записью слово в слово.';
+ message('message',problem||(clips>a.length*.002?'Есть перегрузка. Отодвинься от микрофона и попробуй ещё раз.':rms<.008?'Тихая запись. Попробуй говорить ближе к микрофону.':''),!!problem||clips>a.length*.002||rms<.008);controls();
+}
+function stop(){
+ if(!recording)return; recording=false;cancelAnimationFrame(raf);
+ stream.getTracks().forEach(t=>t.stop());proc.onaudioprocess=null;proc.disconnect();source.disconnect();silent.disconnect();
+ const sr=ctx.sampleRate;ctx.close();
+ $('record').classList.remove('live');$('recLabel').textContent='Записать';
+ let a=new Float32Array(Math.min(elapsed,29*sr)),i=0;
+ for(let f of frames){if(i>=a.length)break;a.set(f.subarray(0,a.length-i),i);i+=f.length}
+ frames=[];preview(a,sr);controls()
+}
+async function start(){
+ if(recording){stop();return}
+ opening=true;controls();message('message','Разреши доступ к микрофону в браузере.');
+ try{
+  for(const p of document.querySelectorAll('audio'))p.pause();
+  ctx=new AudioContext();await ctx.resume();
+  stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,autoGainControl:false,noiseSuppression:false}});
+  frames=[];elapsed=0;source=ctx.createMediaStreamSource(stream);proc=ctx.createScriptProcessor(4096,1,1);silent=ctx.createGain();silent.gain.value=0;
+  source.connect(proc);proc.connect(silent);silent.connect(ctx.destination);
+  proc.onaudioprocess=e=>{if(!recording)return;const f=e.inputBuffer.getChannelData(0).slice();frames.push(f);elapsed+=f.length;displayWave=f;if(elapsed>=ctx.sampleRate*29)stop()};
+  recording=true;message('message','');$('record').classList.add('live');$('recLabel').textContent='Остановить';$('listen').hidden=true;
+  $('hint').textContent='Идёт запись. Нажми «Остановить», когда дочитаешь. Лимит — 29 секунд.';
+  function update(){if(!recording)return;wave(displayWave);$('clock').textContent=timeString(elapsed/ctx.sampleRate);raf=requestAnimationFrame(update)}update();
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());if(ctx&&ctx.state!=='closed')ctx.close();
+  message('message',e.name==='NotAllowedError'?'Разреши доступ к микрофону в настройках сайта или выбери аудиофайл.':'Микрофон недоступен. Проверь устройство или выбери файл.',true)
+ }finally{opening=false;controls()}
+}
+$('record').onclick=start;
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;opening=true;controls();e.target.value='';
+ try{
+  if(f.size>24000000)throw Error('Выбери файл до 24 МБ.');
+  const ac=new AudioContext({sampleRate:24000});
+  try{
+   const decoded=await ac.decodeAudioData(await f.arrayBuffer());
+   if(decoded.duration>30)throw Error('Нужен файл длительностью до 30 секунд.');
+   const x=new Float32Array(decoded.length);
+   for(let c=0;c<decoded.numberOfChannels;c++){
+    const a=decoded.getChannelData(c);
+    for(let i=0;i<x.length;i++)x[i]+=a[i]/decoded.numberOfChannels;
+   }
+   preview(x,decoded.sampleRate);
+  }finally{await ac.close()}
+  words.value='';words.placeholder='Впиши здесь то, что произносишь в файле.';words.focus();
+ }catch(e){message('message',e.message,true)}finally{opening=false;controls()}
+}
+$('save').onclick=async()=>{
+ if(!wav)return;saving=true;controls();message('message','Сохраняю образец на компьютере…');
+ try{
+  const data=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(wav)});
+  const p=await send('/profile',{wav:data,name:$('title').value,transcript:words.value});
+  wav=null;await refresh(p.id);message('message','Голос сохранён. Теперь нажми «Озвучить текст».');$('go').focus();
+ }catch(e){message('message',e.message,true)}finally{saving=false;controls()}
+}
+$('go').onclick=async()=>{
+ busy=true;controls();const t=performance.now(),text=script.value.trim(),id=$('profile').value,size=$('size').value;
+  const update=()=>message('progress','Озвучиваю · '+Math.round((performance.now()-t)/1000)+' с');update();const tick=setInterval(update,1000);
+ try{
+  const data=await send('/render',{text,id,size}),box=document.createElement('section'),top=document.createElement('div'),caption=document.createElement('span'),p=document.createElement('p'),a=document.createElement('a'),audio=document.createElement('audio');
+  box.className='take';top.className='row between';caption.textContent='Дубль '+($('results').children.length+1)+' · '+size; p.textContent=text;
+  audio.controls=true;audio.src='/audio/'+data.file;a.href=audio.src;a.download=data.file;a.textContent='Скачать WAV ↓';top.append(caption,a);box.append(top,p,audio);$('results').prepend(box);$('empty').hidden=true;message('progress','Дубль сохранён в папке «Треки».');
+ }catch(e){message('progress',e.message,true)}
+ finally{clearInterval(tick);busy=false;controls()}
+}
+$('folder').onclick=()=>send('/folder',{}).catch(e=>message('progress',e.message,true));
+for(const el of [words,script,$('title'),$('profile'),$('size')])el.addEventListener('input',controls);
+window.addEventListener('pagehide',()=>{stream?.getTracks().forEach(t=>t.stop())});
+window.addEventListener('beforeunload',e=>{if(recording||busy||wav){e.preventDefault();e.returnValue=''}});
+wave(null);controls();refresh();setInterval(()=>{if(!ready||!busy)refresh();else fetch('/ping').catch(()=>{})},6000);
+</script>
+</html>
