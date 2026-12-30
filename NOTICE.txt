@@ -1,0 +1,17 @@
+VoiceLab 1.0.0 · Мол Программист
+https://github.com/array05/VoiceLab
+
+В приложение включён CPython 3.14.11 для Windows x64.
+Оригинальный файл лицензий Python и его компонентов находится рядом в LICENSE.txt.
+https://www.python.org/downloads/release/python-31411/
+
+При установке загружаются отдельные компоненты с серверов их издателей.
+Voicebox 0.7.3 (MIT), Copyright (c) 2026 Voicebox Contributors
+https://github.com/jamiepine/voicebox/releases/tag/v0.7.3
+Лицензии зависимостей движка находятся в его каталоге legal.
+Qwen3-TTS-12Hz-0.6B-Base · Qwen · Apache-2.0
+https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base
+https://www.apache.org/licenses/LICENSE-2.0
+
+Используй только свой голос или голос человека, который дал согласие.
+Сообщай слушателям, когда речь синтезирована.

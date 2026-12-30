@@ -1,7 +1,12 @@
-# Keep local recordings, profiles and generated tracks private.
+# Publish source files only. EXE files belong in GitHub Releases.
 *
 !.gitignore
 !README.md
+!NOTICE.txt
+!Launcher.cs
+!build.py
 !index.html
 !start.cmd
 !studio.py
+!components.py
+!assets.json

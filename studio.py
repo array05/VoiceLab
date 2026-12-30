@@ -1,16 +1,19 @@
-"""Local, single-user Russian recorder for Voicebox 0.7.3. No cloud endpoints."""
+"""Local voice studio. First run can fetch pinned dependencies with permission."""
 import base64, datetime, io, json, os, re, secrets, subprocess, sys, threading, time
 import urllib.request as url, urllib.error as errors, wave, webbrowser
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-BASE = Path(__file__).resolve().parent
+CODE = Path(__file__).resolve().parent
+sys.path.insert(0,str(CODE))
+import components
+BASE = Path(os.environ["LOCALAPPDATA"]) / "VoiceLab"
 OUT = BASE / "Треки"
 LOGS = BASE / "logs"
-VOICEBOX = Path(os.environ["APPDATA"]) / "sh.voicebox.app"
-GPU = VOICEBOX / "backends/cuda/voicebox-server-cuda.exe"
+installer = components.Installer(BASE/'runtime')
+GPU = installer.runtime / components.ENGINE
 DATA = BASE / "Личные данные"
-PORT = 17519
+PORT = 17520
 import socket
 with socket.socket() as sock:
     sock.bind(("127.0.0.1",0))
@@ -27,6 +30,41 @@ startup = ''
 loaded_size = None
 starting = threading.Lock()
 SIZES = ('0.6B','1.7B')
+closing = threading.Event()
+
+def initialize(download=False):
+    global startup,alive
+    try:
+        if not components.has_device():
+            installer.progress("Не найдена NVIDIA с поддержкой CUDA. Проверь видеокарту и драйвер NVIDIA.",mode='device')
+            return
+        if download:
+            installer.install()
+        elif not (installer.installed() and components.has_model(installer.hub)):
+            installer.progress('Установи компоненты для синтеза речи',mode='waiting')
+            return
+        installer.progress('Запускаю Voicebox',mode='loading')
+        ensure_backend()
+        if startup:
+            installer.progress(startup,mode='failure')
+        else:
+            installer.status={}
+    except components.Paused:
+        installer.progress('Загрузка приостановлена',mode='paused')
+    except Exception as exc:
+        import traceback
+        (LOGS/'install.log').write_text(traceback.format_exc(),encoding='utf-8')
+        msg=str(exc) if isinstance(exc,RuntimeError) else 'Не удалось установить компоненты. Проверь свободное место и доступ к папке. Подробнее в logs/install.log.'
+        installer.progress(msg,mode='failure')
+    finally:
+        alive=time.monotonic()
+        installer.lock.release()
+
+def begin(download=False):
+    if not installer.lock.acquire(False): return
+    installer.stop.clear()
+    installer.progress('Проверяю компоненты',mode='loading')
+    threading.Thread(target=initialize,args=(download,),daemon=True).start()
 def vb(route, payload=None, *, raw=False, mime="application/json", method=None, timeout=120):
     if isinstance(payload,dict):
         payload = json.dumps(payload,ensure_ascii=False).encode()
@@ -53,12 +91,13 @@ def _start_backend():
     try:
         try:
             if check_backend() and backend_proc and backend_proc.poll() is None: return
-            raise ValueError("Порт занят. Закрой окно запуска и открой start.cmd снова.")
+            raise ValueError("Порт занят. Перезапусти VoiceLab.")
         except errors.URLError: pass
         if not GPU.exists() or not (GPU.parent / "cuda-libs.json").exists():
-            raise ValueError("В Voicebox открой Settings → GPU и установи CUDA backend. Затем запусти студию заново.")
+            raise ValueError("Не все файлы установлены. Перезапусти VoiceLab.")
         env = dict(os.environ,HF_HUB_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',
-                   HF_HUB_CACHE=str(Path.home()/".cache/huggingface/hub"),
+                   HF_HUB_CACHE=str(installer.hub),HF_HOME=str(installer.hub.parent),
+                   HUGGINGFACE_HUB_CACHE=str(installer.hub),TRANSFORMERS_CACHE=str(installer.hub),
                    TRANSFORMERS_OFFLINE='1',PYTHONUTF8='1',DO_NOT_TRACK='1')
         loaded_size = None
         with (LOGS / "voicebox.log").open('wb') as out:
@@ -71,7 +110,8 @@ def _start_backend():
                 if check_backend(): return
             except (OSError,ValueError): pass
             if backend_proc.poll() is not None: break
-        raise RuntimeError("Не удалось запустить Voicebox. Подробности в logs/voicebox.log.")
+        if backend_proc.poll() is None: backend_proc.terminate()
+        raise RuntimeError("Не удалось запустить Voicebox. Проверь драйвер NVIDIA и logs/voicebox.log.")
     except Exception as e: startup = str(e)
 
 def prepare_engine(size):
@@ -120,17 +160,11 @@ def render(pid,text,size):
     return result,task['id']
 
 def available_models():
-    sizes=[]
-    for size in SIZES:
-        folder=Path.home()/('.cache/huggingface/hub/models--Qwen--Qwen3-TTS-12Hz-'+size+'-Base')
-        ref=folder/'refs/main'
-        if ref.is_file():
-            snap=folder/'snapshots'/ref.read_text().strip()
-            if all((snap/f).is_file() for f in ['model.safetensors','speech_tokenizer/model.safetensors']):
-                sizes.append(size)
-    return sizes
+    return [s for s in SIZES if components.has_model(installer.hub,s)]
 
 def state():
+    setup=installer.status
+    if setup: return dict(ok=False,message=setup['stage'],setup=setup)
     try:
         if not backend_proc or backend_proc.poll() is not None or not check_backend(): raise RuntimeError("Проверь запуск Voicebox.")
         info=vb('/system/accelerator',timeout=4)
@@ -172,10 +206,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(b'','image/x-icon',204)
         if self.path=='/':
             alive=time.monotonic()
-            return self.reply((BASE/'index.html').read_text('utf-8').replace('__TOKEN__',KEY).encode(),'text/html; charset=utf-8')
+            return self.reply((CODE/'index.html').read_text('utf-8').replace('__TOKEN__',KEY).encode(),'text/html; charset=utf-8')
         if self.path=='/ping':
             alive=time.monotonic()
-            return self.reply({'studio':'VoiceLab'})
+            return self.reply({'studio':'VoiceLab','version':'1.0.0'})
         if self.path=='/status' and self.headers.get("X-Lab")==KEY:
             alive=time.monotonic()
             return self.reply(state())
@@ -191,6 +225,21 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers.get('Content-Length',0))
             if not 0<=length<=25_000_000: raise ValueError("Файл слишком большой. Выбери запись до 24 МБ.")
             data=self.rfile.read(length)
+            if self.path=='/install':
+                mode=installer.status.get('mode')
+                if mode in ('waiting','paused','failure','device'): begin(mode!='device')
+                return self.reply({})
+            if self.path=='/pause':
+                if installer.status.get('mode')=='running': installer.stop.set()
+                return self.reply({})
+            if self.path=='/close':
+                if installer.lock.locked() or render_lock.locked():
+                    raise ValueError('Приостанови установку или дождись завершения озвучки.')
+                closing.set()
+                return self.reply({})
+            if self.path=='/files':
+                os.startfile(str(BASE))
+                return self.reply({})
             if self.path=='/folder':
                 os.startfile(str(OUT))
                 return self.reply({})
@@ -221,14 +270,14 @@ def open_ui():
     webbrowser.open(SITE+'/')
 
 def run():
-    print("VoiceLab - http://127.0.0.1:17519/  (Ctrl+C to stop)")
-    for path in [LOGS,OUT,DATA]: path.mkdir(exist_ok=True)
+    print("VoiceLab - "+SITE+"/  (Ctrl+C to stop)")
+    for path in [LOGS,OUT,DATA,installer.base]: path.mkdir(parents=True,exist_ok=True)
     # Windows SO_REUSEADDR otherwise lets a second launcher steal HTTP requests.
     ThreadingHTTPServer.allow_reuse_address = False
     ThreadingHTTPServer.allow_reuse_port = False
     try:
         with HTTP.open(SITE+'/ping',timeout=2) as response:
-            if json.load(response).get('studio')=='VoiceLab':
+            if json.load(response).get('version')=='1.0.0':
                 if '--hidden' not in sys.argv: open_ui()
                 return
     except (OSError,ValueError): pass
@@ -237,11 +286,11 @@ def run():
         with HTTP.open(SITE+'/ping',timeout=3) as response:
             if json.load(response).get('studio')=='VoiceLab': open_ui()
         return
-    threading.Thread(target=ensure_backend,daemon=True).start()
+    begin()
     if '--hidden' not in sys.argv: open_ui()
-    server.timeout=3
+    server.timeout=1
     try:
-        while time.monotonic()-alive<600 or render_lock.locked(): server.handle_request()
+        while not closing.is_set() and (time.monotonic()-alive<600 or render_lock.locked() or installer.lock.locked()): server.handle_request()
     except KeyboardInterrupt:
         pass
     finally:
@@ -255,5 +304,8 @@ if __name__=='__main__':
     except Exception:
         import traceback
         traceback.print_exc()
-        (BASE/'launch.log').write_text(traceback.format_exc(),encoding='utf-8')
+        if BASE.is_dir(): (BASE/'launch.log').write_text(traceback.format_exc(),encoding='utf-8')
+        if '--hidden' not in sys.argv:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None,"Не удалось открыть студию. Проверь папку %LOCALAPPDATA%\\VoiceLab и порт 17520.","VoiceLab",16)
         sys.exit(1)
